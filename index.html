@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>闪电打卡 - 您的智能工时管家</title>
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- 引入 FontAwesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- 主视图展示区域 -->
+        <main class="content-area">
+            
+            <!-- 【页面1】打卡控制台 -->
+            <section id="dashboard" class="screen active-screen">
+                <header class="dashboard-header text-center">
+                    <h2 id="currentDate">载入中...</h2>
+                    <h1 id="currentTime" class="time-display">00:00</h1>
+                    <p class="status-text" id="statusText">当前未打卡，准备开始新的一天吧！</p>
+                </header>
+
+                <div class="action-center">
+                    <div class="pulse-ring"></div>
+                    <button id="mainCheckBtn" class="glass-btn primary-btn btn-check-in">
+                        <span class="btn-text">上班打卡</span>
+                        <i class="fa-solid fa-fingerprint"></i>
+                    </button>
+                </div>
+
+                <div class="stats-cards">
+                    <div class="glass-card mini-card">
+                        <i class="fa-solid fa-right-to-bracket text-blue"></i>
+                        <div class="card-info">
+                            <span class="label">上班时间</span>
+                            <span class="value" id="todayCheckInTime">--:--</span>
+                        </div>
+                    </div>
+                    <div class="glass-card mini-card">
+                        <i class="fa-solid fa-clock-rotate-left text-orange"></i>
+                        <div class="card-info">
+                            <span class="label">今日在线时长</span>
+                            <span class="value" id="todayDuration">0时0分</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 【页面2】数据统计 -->
+            <section id="statistics" class="screen hidden-screen">
+                <h2 class="section-title">本月数据洞察</h2>
+                
+                <div class="glass-card highlight-card">
+                    <div class="summary-header">
+                        <h3>本月累计加班总数</h3>
+                        <span class="badge" id="currentMonthBadge">-月</span>
+                    </div>
+                    <div class="huge-number" id="monthlyOvertime">0.0 <span class="unit">小时</span></div>
+                    <p class="subtitle">已记录打卡天数: <span id="monthlyCheckInDays" style="font-weight: bold; color: white;">0</span> 天</p>
+                </div>
+
+                <h3 class="subsection-title">每日明细流水</h3>
+                <div class="list-container" id="historyList">
+                    <!-- 打卡列表项由 JS 动态渲染 -->
+                </div>
+            </section>
+
+            <!-- 【页面3】偏好设置 -->
+            <section id="settings" class="screen hidden-screen">
+                <h2 class="section-title">偏好设置</h2>
+                
+                <div class="glass-card settings-card">
+                    <div class="setting-group">
+                        <label>标准上班时间</label>
+                        <input type="time" class="glass-input" id="settingWorkStart" value="08:30">
+                    </div>
+                    <div class="setting-group">
+                        <label>标准下班时间</label>
+                        <input type="time" class="glass-input" id="settingWorkEnd" value="17:30">
+                    </div>
+                    <p class="setting-hint"><i class="fa-solid fa-circle-info"></i> 在此区间外的在线时间将纳入加班核算。</p>
+                </div>
+
+                <div class="glass-card settings-card" style="margin-top: 2rem;">
+                    <div class="setting-group" style="flex-direction: column; align-items: flex-start; gap: 0.8rem;">
+                        <label style="color: #93c5fd;"><i class="fa-solid fa-pen-to-square"></i> 手动补打卡</label>
+                        <div style="display: flex; width: 100%; gap: 10px;">
+                            <select id="manualType" class="glass-input" style="flex: 1; background: rgba(0,0,0,0.5);">
+                                <option value="in" style="color: black;">补上班卡</option>
+                                <option value="out" style="color: black;">补下班卡</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; width: 100%; gap: 10px;">
+                            <input type="date" class="glass-input" id="manualDate" style="flex: 1;">
+                            <input type="time" class="glass-input" id="manualTime" value="08:30" style="flex: 1;">
+                        </div>
+                        <button id="btnManualSubmit" class="btn-action">保存补卡记录</button>
+                    </div>
+                </div>
+
+                <div class="glass-card settings-card" style="margin-top: 2rem;">
+                    <div class="setting-group">
+                        <div>
+                            <label style="color: #fca5a5;">风险操作</label>
+                            <p class="setting-hint" style="margin-top: 5px;">清空所有打卡记录</p>
+                        </div>
+                        <button id="btnClearData" class="btn-danger">清空记录</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- 底部悬浮导航栏 -->
+        <nav class="glass-nav">
+            <button class="nav-btn active" data-target="dashboard"><i class="fa-solid fa-house"></i></button>
+            <button class="nav-btn" data-target="statistics"><i class="fa-solid fa-chart-pie"></i></button>
+            <button class="nav-btn" data-target="settings"><i class="fa-solid fa-gear"></i></button>
+        </nav>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast-message">操作成功</div>
+
+    <!-- JS -->
+    <script src="app.js"></script>
+</body>
+</html>
